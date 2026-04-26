@@ -1,0 +1,59 @@
+version: '3.8'
+
+networks:
+  rede_telecom:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+
+services:
+  host1:
+    build: ./hosts
+    container_name: host1
+    hostname: host1
+    networks:
+      rede_telecom:
+        ipv4_address: 192.168.10.11
+
+  host2:
+    build: ./hosts
+    container_name: host2
+    hostname: host2
+    networks:
+      rede_telecom:
+        ipv4_address: 192.168.10.12
+
+  host3:
+    build: ./hosts
+    container_name: host3
+    hostname: host3
+    networks:
+      rede_telecom:
+        ipv4_address: 192.168.10.13
+
+  servidor:
+    build: ./hosts
+    container_name: servidor
+    hostname: servidor
+    networks:
+      rede_telecom:
+        ipv4_address: 192.168.10.20
+
+  monitor:
+    build: ./monitor
+    container_name: monitor
+    hostname: monitor
+    depends_on:
+      - host1
+      - host2
+      - host3
+      - servidor
+    networks:
+      rede_telecom:
+        ipv4_address: 192.168.10.100
+    volumes:
+      - ./logs:/app/logs
+    environment:
+      - INTERVALO_VERIFICACAO=10
+      - HOSTS_ALVO=192.168.10.11,192.168.10.12,192.168.10.13,192.168.10.20
